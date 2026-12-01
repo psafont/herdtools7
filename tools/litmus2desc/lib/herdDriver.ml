@@ -162,7 +162,7 @@ let fold_execs :
  fun f acc t ->
   let acc_ref = ref acc in
   let stats =
-    t.exec_iter (fun exec ->
+    t.exec_iter ~project:true (fun exec ->
         let new_acc = f exec !acc_ref in
         acc_ref := new_acc)
   in
