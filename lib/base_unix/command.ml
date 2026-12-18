@@ -16,8 +16,6 @@
 
 (** Utilities for running commands. *)
 
-module Option = Internal.Base.Option
-
 type ctx = {must_succeed : bool ; binary : string ; args: string list}
 
 type error = {context : ctx ; status : Unix.process_status}

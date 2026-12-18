@@ -1,14 +1,13 @@
 (tests
  (names
   base_test
-  command_test
   compare_test
-  filesystem_test
   log_test
   ocamlString_test
   sexp_test
   shelf_test
   test_test)
- (libraries internal_lib internal unix)
+ (libraries internal_lib internal unix base_unix)
+ (flags (:standard -open Base_unix))
  (package herdtools7)
  (modes native))

@@ -1,0 +1,12 @@
+(library
+ (name base_unix)
+ (modules command filesystem)
+ (libraries unix))
+
+(tests
+ (names command_test filesystem_test)
+ (modules command_test filesystem_test)
+ (libraries base base_unix internal_lib internal unix)
+ (flags (:standard -open Base_unix))
+ (package herdtools7)
+ (modes native))
