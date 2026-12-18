@@ -1179,8 +1179,8 @@ module Make (TopConf : AArch64Sig.Config) (V : Value.AArch64ASL) :
       let prog =
         let main =
           let execute =
-            Filename.concat "asl-pseudocode/aarch64" fname
-            |> TopConf.C.libfind
+            Filename.concat "aarch64" fname
+            |> AslPseudocode.find ~libfind:TopConf.C.libfind
             |> ASLBase.build_ast_from_file ~ast_type:`Opn `ASLv1
           in
           let open Asllib.AST in
