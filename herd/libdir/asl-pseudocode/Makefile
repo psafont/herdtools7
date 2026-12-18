@@ -82,14 +82,14 @@ $(ISA_A64_OFILE): $(ISA_A64_NAME) generate-pseudocode.sh $(BUNDLER)
 
 TO_CLEANUP += registers-notice.html $(SYSREGS_NAME).log $(SYSREGS_OFILE)
 
-$(SYSREGS_OFILE): $(SYSREGS_NAME) generate-pseudocode.sh $(BUNDLER)
+$(SYSREGS_OFILE): $(SYSREGS_NAME) generate-pseudocode.sh generation.manifest $(BUNDLER)
 	@ echo "Extracting system registers ASL pseudocode from xml files ..."
 	@ $(GENERATE) generate_system_registers "$<" "$(@D)" "$<.log" $(BUNDLER_CMD)
 	@ echo "You can find extraction log at $<.log"
 
 TO_CLEANUP += $(FEATURES_OFILE) $(FEATURES_NAME)
 
-$(FEATURES_OFILE): $(FEATURES_NAME) generate-pseudocode.sh build_features.py
+$(FEATURES_OFILE): $(FEATURES_NAME) generate-pseudocode.sh generation.manifest build_features.py
 	@ echo "Extracting Features type definition from json file $<"
 	@ $(GENERATE) generate_features "$<" "$(@D)" $(PYTHON) build_features.py
 

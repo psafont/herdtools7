@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: BSD-3-Clause
+SYSTEM_REGISTERS=AArch64-sctlr_el2,AArch64-sctlr_el1,AArch64-sctlr2_el2,AArch64-tcr_el1,AArch64-tcr_el2,AArch64-oslsr_el1,AArch64-hcr_el2,AArch64-ttbr1_el1,AArch64-ttbr0_el1,AArch64-spsr_el1,AArch64-spsr_el2,AArch64-mair_el1,AArch64-s2pir_el2,AArch64-hpfar_el2,ext-edscr,AArch32-scr
+EXTRA_FEATURES=FEAT_RASSA_ACR,FEAT_RASSAv2

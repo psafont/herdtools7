@@ -31,7 +31,7 @@
  (libraries unix herdtools)
  (wrapped true)
  (modules
-  (:standard \ herd cli itimer))
+  (:standard \ herd cli itimer install_asl_pseudocode))
  (modules_without_implementation
   AArch64Sig
   action
@@ -47,6 +47,13 @@
  (package herdtools7)
  (modules herd cli itimer)
  (libraries unix herdtools herd_core))
+
+(executable
+ (name install_asl_pseudocode)
+ (public_name herd7-install-asl-pseudocode)
+ (package herdtools7)
+ (modules install_asl_pseudocode)
+ (libraries unix base base_unix herd_core))
 
 (install
  (source_trees
