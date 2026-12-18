@@ -16,6 +16,10 @@
 
 (** Utilities for running commands. *)
 
+(** If a callback or signal handler raises [Sys.Break] during communication
+    or while waiting, both {!run} and {!run-status} terminate and reap the
+    child before propagating the exception. *)
+
 type error
 
 (** [string_of_error e] returns a human-readable representation of an error
@@ -26,22 +30,24 @@ val string_of_error : error -> string
  *  binary [bin] with arguments [args]. *)
 val command : string -> string list -> string
 
-(** [run ~stdin ~stdout ~stderr bin args] runs the binary [bin] with arguments [args].
- *  The optional parameters [~stdin], [~stdout], and [~stderr] are functions
- *  that are applied to the stdin, stdout, and stderr of the command, in that
- *  order.
- *  It raises [Error] on error or non-zero exit code. *)
 val run :
   ?stdin:(out_channel -> unit) ->
   ?stdout:(in_channel -> unit) ->
   ?stderr:(in_channel -> unit) -> string -> string list -> (unit, error) result
+(** [run ~stdin ~stdout ~stderr bin args] runs the binary [bin] with arguments
+    [args]. The optional parameters [~stdin], [~stdout], and [~stderr] are
+    functions that are applied to the stdin, stdout, and stderr of the command,
+    in that order.
+    It returns [Error] if the command does not exit successfully. *)
 
-(** Same as [run] above, does not raise [Error] on non-zero exit
-  * code. Returns exit code *)
 val run_status :
   ?stdin:(out_channel -> unit) ->
   ?stdout:(in_channel -> unit) ->
   ?stderr:(in_channel -> unit) -> string -> string list -> (int, error) result
+(** [run_status ~stdin ~stdout ~stderr bin args] runs the binary [bin] with
+    arguments [args], using the same I/O callbacks as {!run}. It returns
+    [Ok code] if the child exits normally, even if [code] is nonzero, and
+    [Error _] for any other process status. *)
 
 module NonBlock : sig
 
@@ -51,20 +57,22 @@ module NonBlock : sig
  * functions behave properly as regards their internal structures
  * when would-block conditions are met. *)
 
-(** [run ~stdin ~stdout ~stderr bin args] runs the binary [bin] with arguments [args].
- *  The optional parameters [~stdin], [~stdout], and [~stderr] are functions
- *  that handle channels as suites of lines.
- *  It raises [Error] on error or non-zero exit code. *)
 val run :
   ?stdin:(unit -> string option) ->
   ?stdout:(string -> unit) ->
   ?stderr:(string -> unit) -> string -> string list -> (unit, error) result
+(** [run ~stdin ~stdout ~stderr bin args] runs the binary [bin] with arguments
+    [args]. The optional parameters [~stdin], [~stdout], and [~stderr] are
+    functions that are applied to the stdin, stdout, and stderr of the command,
+    in that order.
+    It returns [Error] if the command does not exit successfully. *)
 
-(** Same as [run] above, does not raise [Error] on non-zero exit
-  * code. Returns exit code *)
 val run_status :
   ?stdin:(unit -> string option) ->
   ?stdout:(string -> unit) ->
   ?stderr:(string -> unit) -> string -> string list -> (int, error) result
-
+(** [run_status ~stdin ~stdout ~stderr bin args] runs the binary [bin] with
+    arguments [args], using the same I/O callbacks as {!run}. It returns
+    [Ok code] if the child exits normally, even if [code] is nonzero, and
+    [Error _] for any other process status. *)
 end

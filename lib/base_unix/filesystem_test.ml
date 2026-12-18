@@ -21,6 +21,8 @@ module Filesystem = Base_unix.Filesystem
 
 let pp_string_list = Test.pp_string_list
 
+let ( // ) = Filename.concat
+
 let tests = [
   "Filesystem.read_file and Filesystem.write_file", (fun () ->
     let tests = [
@@ -84,6 +86,18 @@ let tests = [
     Filesystem.remove_recursive tmp_dir ;
     if Sys.file_exists tmp_dir then
       Test.fail "Directory not removed"
+  );
+  "Filesystem.remove_recursive unlinks symlinks without following them", (fun () ->
+    let victim = Filesystem.new_temp_dir () in
+    let origin = Filesystem.new_temp_dir () in
+    let file = origin // "keep" in
+    Filesystem.write_file file (fun _ -> ()) ;
+    Unix.symlink origin (victim // "link") ;
+    Unix.symlink "missing" (victim // "dangling") ;
+    Filesystem.remove_recursive victim ;
+    if Sys.file_exists victim then Test.fail "Directory not removed" ;
+    if not (Sys.file_exists file) then Test.fail "Symlink target modified" ;
+    Filesystem.remove_recursive origin
   );
   "Filesystem.remove_recursive removes a directory of files", (fun () ->
     let tmp_dir = Filesystem.new_temp_dir () in
