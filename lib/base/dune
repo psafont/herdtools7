@@ -1,3 +1,11 @@
 (library
  (name base)
+ (modules (:standard \ channel_test))
  (wrapped true))
+
+(test
+ (name channel_test)
+ (modules channel_test)
+ (libraries base internal_lib unix)
+ (package herdtools7)
+ (modes native))

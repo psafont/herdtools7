@@ -16,6 +16,8 @@
 
 (** An OCaml representation of a shelf.py file. *)
 
+module Channel = Base.Channel
+
 module StringList = struct
   let compare = Internal.Base.List.compare String.compare
   let to_ocaml_string = Internal.Base.List.to_ocaml_string Internal.Base.String.to_ocaml_string

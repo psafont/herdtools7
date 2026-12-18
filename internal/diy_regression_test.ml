@@ -16,6 +16,8 @@
 
 (** A tool that runs regression tests of `diy7 -cycleonly true`, against .cycle.expected files. *)
 
+module Channel = Base.Channel
+
 (* Flags. *)
 
 type path = string
