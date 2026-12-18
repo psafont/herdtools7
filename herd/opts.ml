@@ -22,9 +22,11 @@ let prog =
   if Array.length Sys.argv > 0 then Sys.argv.(0)
   else "herd"
 
+let default_libdir = Filename.concat Version.libdir "herd"
+
 (* Local options *)
 let verbose = ref 0
-let libdir = ref (Filename.concat Version.libdir "herd")
+let libdir = ref default_libdir
 let includes = ref []
 let exit_if_failed = ref false
 let timeout = ref None

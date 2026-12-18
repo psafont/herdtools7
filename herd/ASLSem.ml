@@ -146,12 +146,16 @@ module Make (Conf : Config) = struct
 
   let is_vmsa = variant Variant.VMSA
 
-  let build ?ast_type fname =
+  let build fname =
     Filename.concat "asl-pseudocode" fname
     |> Conf.libfind
-    |> ASLBase.build_ast_from_file ?ast_type `ASLv1
+    |> ASLBase.build_ast_from_file `ASLv1
 
-  let built_shared_pseudocode = lazy (build "shared_pseudocode.asl")
+  let build_generated fname =
+    AslPseudocode.find ~libfind:Conf.libfind fname
+    |> ASLBase.build_ast_from_file `ASLv1
+
+  let built_shared_pseudocode = lazy (build_generated "shared_pseudocode.asl")
   let barriers = []
   let isync = None
   let atomic_pair_allowed _ _ = true
@@ -819,8 +823,8 @@ module Make (Conf : Config) = struct
         build "implementations.asl" @!
         build (if is_vmsa then "physmem-vmsa.asl" else "physmem-std.asl")
       and shared =
-        build "system_registers.asl"
-        @! build "features.asl"
+        build_generated "system_registers.asl"
+        @! build_generated "features.asl"
         @! Lazy.force built_shared_pseudocode
       in
       let ast = patch_with_backup ~patches:(custom_implems @! patches) ~src:shared in

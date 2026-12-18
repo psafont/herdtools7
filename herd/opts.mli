@@ -20,6 +20,7 @@
 
 (* Myself *)
 val prog : string
+val default_libdir : string
 
 (* Local options *)
 val verbose : int ref
