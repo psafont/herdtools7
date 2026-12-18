@@ -15,6 +15,7 @@ BUNDLER_JOBS :=
 BUNDLER_ARGS := -vv $(BUNDLER_JOBS)
 BUNDLER := bundler.py
 BUNDLER_CMD := $(PYTHON) $(BUNDLER) $(BUNDLER_ARGS)
+GENERATE = sh -eu -c '. ./generate-pseudocode.sh; "$$@"' --
 
 include download.manifest
 
@@ -34,12 +35,6 @@ TARGETS_TAR_GZ := $(ISA_A64_TAR_GZ) $(SYSREGS_TAR_GZ) $(FEATURES_TAR_GZ)
 TARGETS_NAME := $(ISA_A64_NAME) $(SYSREGS_NAME) $(FEATURES_NAME)
 TARGETS_LOG := $(addsuffix .log,$(TARGETS_NAME))
 TARGETS_OFILE := $(ISA_A64_OFILE) $(FEATURES_OFILE) $(SYSREGS_OFILE)
-
-WANTED_A64_REGS := sctlr_el2 sctlr_el1 sctlr2_el2 tcr_el1 tcr_el2 oslsr_el1 hcr_el2 ttbr1_el1 ttbr0_el1 spsr_el1 spsr_el2 mair_el1 s2pir_el2 hpfar_el2
-WANTED_A32_REGS := scr
-WANTED_EXT_REGS := edscr
-WANTED_REGS := $(addprefix AArch64-,$(WANTED_A64_REGS)) $(addprefix ext-,$(WANTED_EXT_REGS)) $(addprefix AArch32-,$(WANTED_A32_REGS))
-WANTED_REGS_XML := $(addsuffix .xml, $(WANTED_REGS))
 
 .INTERMEDIATE: $(TARGETS_TAR_GZ)
 TO_CLEANUP +=  $(TARGETS_TAR_GZ)
@@ -73,37 +68,30 @@ $(TARGETS_NAME):
 
 TO_CLEANUP += notice.html shared_pseudocode.asl shared_pseudocode.asl.log
 
-shared_pseudocode.asl: $(ISA_A64_NAME)
-	@ cp $^/xhtml/notice.html .
+shared_pseudocode.asl: $(ISA_A64_NAME) generate-pseudocode.sh $(BUNDLER)
 	@ echo "Extracting the shared ASL pseudocode from xml files ..."
-	@ touch $@
-	@ $(BUNDLER_CMD) --make-shared-pseudocode -o $@ --log-file $@.log $^/shared_pseudocode.xml
+	@ $(GENERATE) generate_shared_pseudocode "$<" . "$@.log" $(BUNDLER_CMD)
 	@ echo "You can find extraction log at $@.log"
 
 TO_CLEANUP += aarch64-notice.html $(ISA_A64_NAME).log $(ISA_A64_OFILE)
 
-$(ISA_A64_OFILE): $(ISA_A64_NAME)
-	@ cp $^/xhtml/notice.html $(@D)/aarch64-notice.html
+$(ISA_A64_OFILE): $(ISA_A64_NAME) generate-pseudocode.sh $(BUNDLER)
 	@ echo "Extracting instructions ASL pseudocode from xml files ..."
-	@ $(BUNDLER_CMD) --make-opns -o $(@D) --log-file $^.log $^
-	@ echo "You can find extraction log at $^.log"
+	@ $(GENERATE) generate_instructions "$<" "$(@D)" "$<.log" $(BUNDLER_CMD)
+	@ echo "You can find extraction log at $<.log"
 
 TO_CLEANUP += registers-notice.html $(SYSREGS_NAME).log $(SYSREGS_OFILE)
 
-$(SYSREGS_OFILE): $(SYSREGS_NAME)
-	@ cp $^/xhtml/notice.html $(@D)/registers-notice.html
+$(SYSREGS_OFILE): $(SYSREGS_NAME) generate-pseudocode.sh $(BUNDLER)
 	@ echo "Extracting system registers ASL pseudocode from xml files ..."
-	@ touch $@
-	@ $(BUNDLER_CMD) --make-regs -o $@ --log-file $^.log $(addprefix $^/,$(WANTED_REGS_XML))
-	@ echo "You can find extraction log at $^.log"
+	@ $(GENERATE) generate_system_registers "$<" "$(@D)" "$<.log" $(BUNDLER_CMD)
+	@ echo "You can find extraction log at $<.log"
 
 TO_CLEANUP += $(FEATURES_OFILE) $(FEATURES_NAME)
 
-EXTRA_FEATURES := FEAT_RASSA_ACR,FEAT_RASSAv2
-
-$(FEATURES_OFILE): $(FEATURES_NAME)
-	@ echo "Extracting Features type definition from json file $^"
-	@ $(PYTHON) build_features.py -o $@ --extra-features "$(EXTRA_FEATURES)" $^
+$(FEATURES_OFILE): $(FEATURES_NAME) generate-pseudocode.sh build_features.py
+	@ echo "Extracting Features type definition from json file $<"
+	@ $(GENERATE) generate_features "$<" "$(@D)" $(PYTHON) build_features.py
 
 .PHONY: a64
 a64: $(ISA_A64_OFILE) shared_pseudocode.asl
