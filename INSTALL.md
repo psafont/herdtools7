@@ -10,9 +10,26 @@ Then, to get the newest version:
     % opam update
     % opam upgrade
 
-By default, the ASL feature is not available, to install it:
+If herd7 reports missing or incomplete Arm ASL pseudocode, run the command
+it prints. For the default library directory, use
 
-    % opam install herdtools7-asl-pseudocode herdtools7
+    % herd7-install-asl-pseudocode
+
+If you use `herd7 -set-libdir DIR`, select the same library directory with
+
+    % herd7-install-asl-pseudocode -set-libdir DIR
+
+The installer needs Python 3.9 or later, `curl`, `tar`, and either `shasum` or
+`sha256sum`. It downloads the archives directly from Arm, verifies their
+SHA-256 checksums and generates the files in the `asl-pseudocode` subdirectory
+of the selected library. This subdirectory must be writable and contain the
+manifests and Python scripts shipped with herd7.
+
+Opam does not manage the generated files. Rerun the installer after upgrading
+herdtools7 or if generation was interrupted.
+
+To select a different Arm release or override the archive checksums, see
+[Choosing an Arm release](herd/libdir/asl-pseudocode/README.md#choosing-an-arm-release).
 
 Source build
 ============

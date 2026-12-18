@@ -33,7 +33,8 @@ generate_system_registers() (
 )
 
 generate_features() (
-  . "$pseudocode_dir/generation.manifest"
-  "${PYTHON:-python3}" "$pseudocode_dir/build_features.py" -o "$2/features.asl" \
-    --extra-features "$EXTRA_FEATURES" "$1"
+  features=$1 output=$2
+  shift 2
+  . ./generation.manifest
+  "$@" -o "$output/features.asl" --extra-features "$EXTRA_FEATURES" "$features"
 )

@@ -1,10 +1,16 @@
 # ASL code in this folder
 
-The optional `herdtools7-asl-pseudocode` opam package installs the three Arm
-archives. Its archive `extra-source` entries intentionally omit checksums so
-`opam admin cache` skips mirroring them. The archives are verified by
-`make asl-pseudocode` before extraction instead. This makes this package
-incompatible with opam's option `--require-checksums`.
+Run `herd7-install-asl-pseudocode` to generate the pseudocode for an installed
+herd7. If you use `-set-libdir DIR` with herd7, pass it to the installer too.
+The installer writes to `DIR/asl-pseudocode`. By default, `DIR` is the
+directory printed by `herd7 -libdir`.
+
+The installer downloads the three archives from Arm into a temporary
+directory and checks their SHA-256 checksums against `download.manifest`.
+A failed download or checksum check leaves the existing installation intact.
+Before generation, the installer removes the old `aarch64/` tree, generated
+ASL files and notices. It writes the replacements directly into this folder.
+If generation fails, rerun the installer to replace any partial output.
 
 For use by herd, this is only for when the architecture is `AArch64` with
 variant `asl`, or the architecture is `ASL` with variant `asl+aarch64`.
@@ -15,6 +21,33 @@ folder `make type-check`.
 As of today, herd7 doesn't type-check the whole shared-pseudocode, it uses a
 non-failing mode of the type-checker that avoid parsing and checking the whole
 300000lines of system register definitions.
+
+## Choosing an Arm release
+
+`download.manifest` sets the default Arm release and the SHA-256 checksums
+of the three archives. When changing releases, use the checksums for the
+matching ISA, system register and feature archives.
+
+For an installed herd7, make a writable copy of the library printed by
+`herd7 -libdir`. In the copy, edit the existing `ARCHITECTURE_RELEASE`,
+`ISA_A64_SHA256`, `SYSREGS_SHA256` and `FEATURES_SHA256` entries in
+`asl-pseudocode/download.manifest`. Pass `-set-libdir DIR` to both
+`herd7-install-asl-pseudocode` and `herd7`, where `DIR` is the copied
+library. The installer reads these values only from the manifest.
+
+In a source checkout, pass overrides on the Make command line. Clean first
+because Make can reuse files generated with the previous settings. Set
+`release` to the release identifier (YYYY-MM) and the three `*_sha256`
+variables to the expected hashes, then run from the repository root
+
+```sh
+make clean-asl-pseudocode
+make asl-pseudocode ARCHITECTURE_RELEASE="$release" \
+  ISA_A64_SHA256="$isa_sha256" SYSREGS_SHA256="$sysregs_sha256" \
+  FEATURES_SHA256="$features_sha256"
+```
+
+To update a checksum for the default release, pass just that variable.
 
 ## Code used by herd7, variant ASL.
 
@@ -52,8 +85,10 @@ specifications by Arm.
 - `aarch64/**/*.opn`: instruction pseudocode extracted from the Arm ARM by
   `bundler.py` with argument `--make-opns`.
 
-To download the machine readable specifications and generate the files, use
-`make all` (this requires an internet connection and Python>=3.9).
+To generate the files in a source checkout, run `make asl-pseudocode` at the
+repository root. The Makefile and the standalone installer use the same
+Python generators and read the register list and extra features from
+`generation.manifest`. The installed command does not require Make.
 
 ## Code used by aslref to type-check the shared-pseudocode.
 

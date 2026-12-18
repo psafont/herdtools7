@@ -3,3 +3,13 @@
  (deps
   (source_tree libdir)
   %{bin:herd7}))
+
+(cram
+ (applies_to missing-asl-pseudocode)
+ (deps
+  ../instructions/AArch64.ASL/ADD01.litmus
+  ../instructions/ASL/assign1.litmus))
+
+(cram
+ (applies_to install-asl-pseudocode)
+ (deps %{bin:herd7-install-asl-pseudocode}))
