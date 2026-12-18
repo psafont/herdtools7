@@ -16,6 +16,8 @@
 
 (** A tool to check presence of Observation fields in an output file *)
 
+module Channel = Base.Channel
+
 let verbose = ref false
 let fnames = ref []
 

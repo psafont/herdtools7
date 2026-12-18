@@ -16,6 +16,8 @@
 
 (** Filesystem and file utilities. *)
 
+module Channel = Base.Channel
+
 let pp_string_list = Test.pp_string_list
 
 let tests = [

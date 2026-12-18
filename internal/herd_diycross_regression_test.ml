@@ -17,6 +17,7 @@
 (** A tool that generates regression tests for herd7 using diycross7, comparing
  *  the output against .expected files. *)
 
+module Channel = Base.Channel
 
 (* Flags. *)
 

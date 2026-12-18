@@ -16,6 +16,8 @@
 
 (* Utilities for running Herd binaries in tests. *)
 
+module Channel = Base.Channel
+
 let _dbg = false
 
 type path = string

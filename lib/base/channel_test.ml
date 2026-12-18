@@ -16,6 +16,8 @@
 
 (** Tests for the Channel module. *)
 
+module Channel = Base.Channel
+
 let pp_int_list = Test.pp_int_list
 let pp_string_list = Test.pp_string_list
 
@@ -33,6 +35,19 @@ let tests = [
 
     if Test.string_list_compare lines actual <> 0 then
       Test.fail (Printf.sprintf "Expected %s, got %s" (pp_string_list lines) (pp_string_list actual))
+  );
+
+  "Channel.map_opt_lines skips None and preserves order", (fun () ->
+    let in_fd, out_fd = Unix.pipe () in
+    let in_ch, out_ch = Unix.in_channel_of_descr in_fd, Unix.out_channel_of_descr out_fd in
+    Channel.write_lines out_ch ["mew"; ""; "purr"] ;
+    close_out out_ch ;
+
+    let length s = if s = "" then None else Some (String.length s) in
+    let actual = Channel.map_opt_lines length in_ch in
+    close_in in_ch ;
+    if actual <> [3; 4] then
+      Test.fail (Printf.sprintf "Expected [3; 4], got %s" (pp_int_list actual))
   );
 
   "Channel.map_lines applies f", (fun () ->

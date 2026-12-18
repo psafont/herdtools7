@@ -1,7 +1,6 @@
 (tests
  (names
   base_test
-  channel_test
   command_test
   compare_test
   filesystem_test
