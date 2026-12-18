@@ -26,7 +26,30 @@ end
 
 let raise_e e = failwith (Command.string_of_error e)
 
+let check_interrupt run =
+  let pid = ref 0 in
+  let interrupt line = pid := int_of_string line ; raise Sys.Break in
+  let script = "import os, time; print(os.getpid(), flush=True); time.sleep(30)" in
+  match run interrupt (Lazy.force Shelf.python) ["-c"; script] with
+  | _ -> Test.fail "Command did not propagate the interrupt"
+  | exception Sys.Break ->
+      match Unix.waitpid [Unix.WNOHANG] !pid with
+      | exception Unix.Unix_error (Unix.ECHILD, _, _) -> ()
+      | child, _ ->
+          if child = 0 then begin
+            Unix.kill !pid Sys.sigkill ;
+            ignore (Unix.waitpid [] !pid)
+          end ;
+          Test.fail "Interrupted command left an unreaped child"
+
 let tests = [
+  "Command.run reaps an interrupted child", (fun () ->
+    check_interrupt (fun f bin args ->
+      Command.run ~stdout:(fun i -> f (input_line i)) bin args)
+  );
+  "Command.NonBlock.run reaps an interrupted child", (fun () ->
+    check_interrupt (fun f bin args -> Command.NonBlock.run ~stdout:f bin args)
+  );
   "Command.command without args", (fun () ->
     let expected = "'foo'" in
     let actual = Command.command "foo" [] in

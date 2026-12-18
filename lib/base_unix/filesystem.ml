@@ -37,15 +37,14 @@ let write_file path f =
   close_out chan ; ret
 
 let rec remove_recursive path =
-  if Sys.file_exists path then begin
-    if Sys.is_directory path then begin
-      let children = Array.to_list (Sys.readdir path) in
-      let child_paths = List.map (Filename.concat path) children in
-      List.iter remove_recursive child_paths ;
+  match (Unix.lstat path).Unix.st_kind with
+  | exception Unix.Unix_error (Unix.ENOENT, _, _) -> ()
+  | Unix.S_DIR ->
+      Array.iter
+        (fun name -> remove_recursive (Filename.concat path name))
+        (Sys.readdir path) ;
       Unix.rmdir path
-    end else
-      Sys.remove path
-  end
+  | _ -> Unix.unlink path
 
 (* Seed the PRNG when loading the module. *)
 let () = Random.self_init ()

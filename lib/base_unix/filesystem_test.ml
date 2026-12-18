@@ -84,6 +84,18 @@ let tests = [
     if Sys.file_exists tmp_dir then
       Test.fail "Directory not removed"
   );
+  "Filesystem.remove_recursive unlinks symlinks without following them", (fun () ->
+    let dir = Filesystem.new_temp_dir () in
+    let target = Filesystem.new_temp_dir () in
+    let file = Filename.concat target "keep" in
+    Filesystem.write_file file (fun _ -> ()) ;
+    Unix.symlink target (Filename.concat dir "link") ;
+    Unix.symlink "missing" (Filename.concat dir "dangling") ;
+    Filesystem.remove_recursive dir ;
+    if Sys.file_exists dir then Test.fail "Directory not removed" ;
+    if not (Sys.file_exists file) then Test.fail "Symlink target modified" ;
+    Filesystem.remove_recursive target
+  );
   "Filesystem.remove_recursive removes a directory of files", (fun () ->
     let tmp_dir = Filesystem.new_temp_dir () in
     let touch name = Filesystem.write_file (Filename.concat tmp_dir name) (fun _ -> ()) in

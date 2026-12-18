@@ -16,6 +16,10 @@
 
 (** Utilities for running commands. *)
 
+(** If a callback or signal handler raises [Sys.Break] during communication
+ *  or while waiting, both runners terminate and reap the child before
+ *  propagating the exception. *)
+
 type error
 
 (** [string_of_error e] returns a human-readable representation of an error
@@ -30,14 +34,13 @@ val command : string -> string list -> string
  *  The optional parameters [~stdin], [~stdout], and [~stderr] are functions
  *  that are applied to the stdin, stdout, and stderr of the command, in that
  *  order.
- *  It raises [Error] on error or non-zero exit code. *)
+ *  It returns [Error] if the command does not exit successfully. *)
 val run :
   ?stdin:(out_channel -> unit) ->
   ?stdout:(in_channel -> unit) ->
   ?stderr:(in_channel -> unit) -> string -> string list -> (unit, error) result
 
-(** Same as [run] above, does not raise [Error] on non-zero exit
-  * code. Returns exit code *)
+(** Like [run], but returns the exit code even when it is non-zero. *)
 val run_status :
   ?stdin:(out_channel -> unit) ->
   ?stdout:(in_channel -> unit) ->
@@ -54,14 +57,13 @@ module NonBlock : sig
 (** [run ~stdin ~stdout ~stderr bin args] runs the binary [bin] with arguments [args].
  *  The optional parameters [~stdin], [~stdout], and [~stderr] are functions
  *  that handle channels as suites of lines.
- *  It raises [Error] on error or non-zero exit code. *)
+ *  It returns [Error] if the command does not exit successfully. *)
 val run :
   ?stdin:(unit -> string option) ->
   ?stdout:(string -> unit) ->
   ?stderr:(string -> unit) -> string -> string list -> (unit, error) result
 
-(** Same as [run] above, does not raise [Error] on non-zero exit
-  * code. Returns exit code *)
+(** Like [run], but returns the exit code even when it is non-zero. *)
 val run_status :
   ?stdin:(unit -> string option) ->
   ?stdout:(string -> unit) ->

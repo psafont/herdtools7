@@ -55,6 +55,24 @@ let to_result context = function
   | status ->
       Error { context; status }
 
+let rec waitpid pid =
+  try snd (Unix.waitpid [] pid) with
+  | Unix.Unix_error (Unix.EINTR, _, _) -> waitpid pid
+
+let run_child context in_fd out_fd err_fd ~finally communicate =
+  let {binary = bin; args; _} = context in
+  let pid =
+    try Unix.create_process bin (Array.of_list (bin :: args)) in_fd out_fd err_fd
+    with e -> finally () ; raise e in
+  try
+    Fun.protect ~finally communicate ;
+    to_result context (waitpid pid)
+  with Sys.Break ->
+    (* The child may still be writing files that the caller will remove. *)
+    (try Unix.kill pid Sys.sigterm with Unix.Unix_error (Unix.ESRCH, _, _) -> ()) ;
+    (try ignore (waitpid pid) with Unix.Unix_error (Unix.ECHILD, _, _) -> ()) ;
+    raise Sys.Break
+
 let do_run must_succeed ?stdin:in_f ?stdout:out_f ?stderr:err_f bin args =
   (* Notes:
    * - By default, the file descriptors are Unix.stdin, Unix.stdout, Unix.stderr,
@@ -90,19 +108,9 @@ let do_run must_succeed ?stdin:in_f ?stdout:out_f ?stderr:err_f bin args =
     if false then
       Printf.printf "Running %s %s\n%!"
         bin (String.concat " " args) in
-  let pid =
-    Fun.protect
-      ~finally:(fun _ -> close_in_pipe () ; close_out_pipe () ; close_err_pipe ())
-      (fun _ ->
-        let pid = Unix.create_process bin (Array.of_list (bin :: args)) in_fd out_fd err_fd in
-        in_f () ;
-        out_f () ;
-        err_f () ;
-        pid
-      )
-  in
-  let _, status = Unix.waitpid [] pid in
-  to_result {must_succeed; binary=bin; args} status
+  run_child {must_succeed; binary=bin; args} in_fd out_fd err_fd
+    ~finally:(fun () -> close_in_pipe () ; close_out_pipe () ; close_err_pipe ())
+    (fun () -> in_f () ; out_f () ; err_f ())
 
 let run ?stdin ?stdout ?stderr bin args =
   do_run true ?stdin ?stdout ?stderr bin args
@@ -211,21 +219,9 @@ module NonBlock = struct
       | Some f ->
           let fd, i = in_pipe true in
           fd, (fun _ -> Unix.close fd), (fun _ -> close_in i), Some (i,f) in
-    let pid =
-      Fun.protect
-        ~finally:
-        (fun _ -> close_in_pipe () ; close_out_pipe () ; close_err_pipe ())
-        (fun _ ->
-          let pid =
-            Unix.create_process bin (Array.of_list (bin :: args))
-              in_fd out_fd err_fd in
-          in_f () ;
-          out_f () ;
-          err_f () ;
-          loop i o e ;
-          pid) in
-  let _, status = Unix.waitpid [] pid in
-  to_result {must_succeed; args; binary=bin} status
+    run_child {must_succeed; binary=bin; args} in_fd out_fd err_fd
+      ~finally:(fun () -> close_in_pipe () ; close_out_pipe () ; close_err_pipe ())
+      (fun () -> in_f () ; out_f () ; err_f () ; loop i o e)
 
   let run ?stdin ?stdout ?stderr bin args =
     do_run true ?stdin ?stdout ?stderr bin args
