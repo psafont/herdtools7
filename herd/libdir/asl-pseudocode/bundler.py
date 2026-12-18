@@ -522,11 +522,13 @@ def make_opns(args: argparse.Namespace):
     mkdirp(args.o_dir)
 
     with ThreadPoolExecutor(max_workers=args.jobs) as executor:
-        executor.map(
+        # Iterating over the results propagates exceptions from the workers.
+        for _ in executor.map(
             process_one_instruction_to_a_file,
             args.i_files,
             itertools.repeat(args.o_dir, len(args.i_files)),
-        )
+        ):
+            pass
 
 
 def check_attr(elt: Element, attr: str, expected_str: Union[str, Iterable[str]]):
