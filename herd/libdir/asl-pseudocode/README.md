@@ -1,10 +1,16 @@
 # ASL code in this folder
 
-The optional `herdtools7-asl-pseudocode` opam package installs the three Arm
-archives. Its archive `extra-source` entries intentionally omit checksums so
-`opam admin cache` skips mirroring them. The archives are verified by
-`make asl-pseudocode` before extraction instead. This makes this package
-incompatible with opam's option `--require-checksums`.
+Run `herd7-install-asl-pseudocode` to generate the pseudocode for an installed
+herd7. If you use `-set-libdir DIR` with herd7, pass it to the installer too.
+The installer writes to `DIR/asl-pseudocode`. By default, `DIR` is the
+directory printed by `herd7 -libdir`.
+
+The installer downloads the three archives from Arm into a temporary
+directory and checks their SHA-256 checksums against `download.manifest`.
+A failed download or checksum check leaves the existing installation intact.
+Before generation, the installer removes the old `aarch64/` tree, generated
+ASL files and notices. It writes the replacements directly into this folder.
+If generation fails, rerun the installer to replace any partial output.
 
 For use by herd, this is only for when the architecture is `AArch64` with
 variant `asl`, or the architecture is `ASL` with variant `asl+aarch64`.
@@ -15,6 +21,19 @@ folder `make type-check`.
 As of today, herd7 doesn't type-check the whole shared-pseudocode, it uses a
 non-failing mode of the type-checker that avoid parsing and checking the whole
 300000lines of system register definitions.
+
+## Changing archive checksums
+
+To override the expected SHA-256 checksums for the downloaded archives when
+installing the asl pseudocode, use the parameters `-isa-a64-sha256` for the A64
+instruction archive, `-sysregs-sha256` for system registers or
+`-features-sha256` for features.
+
+For example, to override only the system register checksum, run
+
+```sh
+herd7-install-asl-pseudocode -sysregs-sha256 '<sha256>'
+```
 
 ## Code used by herd7, variant ASL.
 
@@ -52,8 +71,10 @@ specifications by Arm.
 - `aarch64/**/*.opn`: instruction pseudocode extracted from the Arm ARM by
   `bundler.py` with argument `--make-opns`.
 
-To download the machine readable specifications and generate the files, use
-`make all` (this requires an internet connection and Python>=3.9).
+To generate the files in a source checkout, run `make asl-pseudocode` at the
+repository root. The Makefile and the standalone installer use the same
+Python generators and read the register list and extra features from
+`generation.manifest`. The installed command does not require Make.
 
 ## Code used by aslref to type-check the shared-pseudocode.
 
