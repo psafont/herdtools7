@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: BSD-3-Clause
+A64_REGS=sctlr_el2,sctlr_el1,sctlr2_el2,tcr_el1,tcr_el2,oslsr_el1,hcr_el2,ttbr1_el1,ttbr0_el1,spsr_el1,spsr_el2,mair_el1,s2pir_el2,hpfar_el2
+EXT_REGS=edscr
+A32_REGS=scr
+# FEAT_GCIE* are used in shared_pseudocode, and are present in release 2026-09 but not in 2026-12
+EXTRA_FEATURES=FEAT_RASSA_ACR,FEAT_RASSAv2,FEAT_GCIE,FEAT_GCIE_LEGACY

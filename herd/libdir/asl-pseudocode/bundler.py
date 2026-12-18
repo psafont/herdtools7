@@ -499,7 +499,19 @@ def make_shared_pseudocode(args: argparse.Namespace):
 
         for ps in root.findall("./ps_section/ps"):
             _logger.info("Writing section %s", ps.get("name"))
-            f.writelines(ps.find("pstext").itertext())
+            text = "".join(ps.find("pstext").itertext())
+            text = re.sub(
+                r"type BRBINF_EL1_Type of bits\(64\) \{[^}]*\};",
+                "// Removed declaration of BRBINF_EL1_Type.",
+                text,
+            )
+            assertion = "size == 0 || va[55] == (va + (size - 1))[55];"
+            text = text.replace(
+                f"assert {assertion}",
+                f"assert IGNORE_TRANSLATE_ADDRESS_ASSERTION || {assertion}"
+                " // Assertion guarded because herd does not support it and so needs to be able to ignore it.",
+            )
+            f.write(text)
             f.write("\n\n")
 
     _logger.debug("Processed %s", i_file)
