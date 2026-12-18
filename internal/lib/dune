@@ -1,6 +1,6 @@
 (library
  (name internal_lib)
- (libraries herdtools internal str unix)
+ (libraries herdtools internal str unix base_unix)
  (modes native)
  (wrapped false))
 

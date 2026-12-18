@@ -17,6 +17,7 @@
 (** Tests for the Command module. *)
 
 module Channel = Base.Channel
+module Command = Base_unix.Command
 module Option = Internal.Base.Option
 
 module StringList = struct

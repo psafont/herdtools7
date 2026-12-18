@@ -17,6 +17,8 @@
 (** A tool that runs regression tests of `diy7 -cycleonly true`, against .cycle.expected files. *)
 
 module Channel = Base.Channel
+module Command = Base_unix.Command
+module Filesystem = Base_unix.Filesystem
 
 (* Flags. *)
 

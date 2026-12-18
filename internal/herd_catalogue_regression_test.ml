@@ -97,7 +97,7 @@ let herd_kinds_of_permutation ?j ?timeout flags shelf_dir litmuses p =
       let msg = Printf.sprintf "Herd returned stderr:\n%s" lines in
       raise (Error msg)
   | Result.Error e ->
-      let msg = Printf.sprintf "Herd returned error: %s" (Command.string_of_error e) in
+      let msg = Printf.sprintf "Herd returned error: %s" (Base_unix.Command.string_of_error e) in
       raise (Error msg)
 
 
@@ -213,7 +213,7 @@ let promote_tests ?j flags =
 
   match herd_kinds_of_permutation ?j flags shelf_dir tests cat with
   | Kinds kinds ->
-      Filesystem.write_file flags.kinds_path
+      Base_unix.Filesystem.write_file flags.kinds_path
         (fun o -> output_string o (Kinds.to_string kinds))
   | Timeout litmuses ->
       let names = String.concat "; " (List.map short_test_name litmuses) in

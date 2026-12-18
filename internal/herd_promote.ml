@@ -49,7 +49,7 @@ let () =
      | Ok false -> 1
      | Error e ->
          Printf.eprintf "%s: Error when running test: %s\n%!"
-           (Filename.basename Sys.argv.(0)) (Command.string_of_error e) ;
+           (Filename.basename Sys.argv.(0)) (Base_unix.Command.string_of_error e) ;
          1
    in
    exit err_code

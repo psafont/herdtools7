@@ -122,7 +122,7 @@ val run_herd :
   libdir   : path ->
   path ->
   ?j:int -> ?timeout:float -> ?speedcheck:speedcheck -> ?checkfilter:bool ->
-  path list -> (int * string list * string list, Command.error) result
+  path list -> (int * string list * string list, Base_unix.Command.error) result
 
 (** [run_herd_args herd args litmus] similar in functionality  to
   * [run_herd] above but different as regards interface:
@@ -131,7 +131,7 @@ val run_herd :
   *)
 val run_herd_args :
   ?verbose:bool -> path -> string list -> path ->
-    (int * string list * string list, Command.error) result
+    (int * string list * string list, Base_unix.Command.error) result
 
 (** [run_herd_concurrent ~bell ~cat ~conf ~variants ~libdir herd j litmuses]
  *  Similar to [run_herd] except that output is stored into files specific
@@ -143,7 +143,7 @@ val run_herd_concurrent :
   conf     : path option ->
   variants : string list ->
   libdir   : path ->
-     path -> j:int-> path list -> (int, Command.error) result
+     path -> j:int-> path list -> (int, Base_unix.Command.error) result
 
 (** [herd_output_matches_expected ?check ?nohash litmus expected] returns true
     when the output file produced by running [litmus] matches reference
@@ -165,7 +165,7 @@ type run_error =
   | Timed_out (** Herd timed out *)
   | Unknown_exit_code of int * bool * bool
       (** Herd exited with an unknown exit code. Shows presence of stdout and stderr *)
-  | Command_error of Command.error
+  | Command_error of Base_unix.Command.error
       (** THere's was an error when running herd, see [Command.error] for more information *)
 
 val pp_run_error : run_error -> string

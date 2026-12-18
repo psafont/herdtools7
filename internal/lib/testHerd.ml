@@ -18,6 +18,10 @@
 
 module Channel = Base.Channel
 
+module Command = Base_unix.Command
+
+module Filesystem = Base_unix.Filesystem
+
 let _dbg = false
 
 type path = string

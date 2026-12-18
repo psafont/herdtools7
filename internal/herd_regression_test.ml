@@ -16,6 +16,8 @@
 
 (** A tool that runs regression tests of herd7, against .expected files. *)
 
+module Command = Base_unix.Command
+
 (* Flags. *)
 
 type path = string

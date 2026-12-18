@@ -17,6 +17,7 @@
 (** Filesystem and file utilities. *)
 
 module Channel = Base.Channel
+module Filesystem = Base_unix.Filesystem
 
 let pp_string_list = Test.pp_string_list
 

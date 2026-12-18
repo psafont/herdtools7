@@ -18,6 +18,8 @@
  *  the output against .expected files. *)
 
 module Channel = Base.Channel
+module Command = Base_unix.Command
+module Filesystem = Base_unix.Filesystem
 
 (* Flags. *)
 

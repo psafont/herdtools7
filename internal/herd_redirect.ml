@@ -53,7 +53,7 @@ let run out err =
   and stderr = cat (fun _ -> true) err
   and stdin = Internal.Base.Iter.of_list [litmus] in
   ignore
-    (Command.NonBlock.run_status ~stdin ~stdout ~stderr com wrapped)
+    (Base_unix.Command.NonBlock.run_status ~stdin ~stdout ~stderr com wrapped)
 
 let rm_if_empty name =
   let st = Unix.stat name in

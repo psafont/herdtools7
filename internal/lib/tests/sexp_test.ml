@@ -14,6 +14,8 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
+module Filesystem = Base_unix.Filesystem
+
 let tests = [
   "Sexp.of_dune_file", (fun () ->
     let dune o =

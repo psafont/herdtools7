@@ -14,6 +14,8 @@
 (* "http://www.cecill.info". We also give a copy in LICENSE.txt.            *)
 (****************************************************************************)
 
+module Filesystem = Base_unix.Filesystem
+
 (** Tests for the Shelf module. *)
 
 let tests = [
